@@ -3,87 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='white' stroke-width='2.5'/%3E%3Cpath d='m19 19 5 5' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1b3358">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b3358'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='white' stroke-width='2.5'/%3E%3Cpath d='m19 19 5 5' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Vendor Head Finder</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: one narrow column, search first, results as plain label/value rows. Management hidden behind one toggle. */
+/* Layout: navy header band, search card overlapping its edge, one result card below on a soft blue-grey page. Muted tints per head, no glow. */
 :root{
-  --bg:#ffffff; --fg:#18181b; --muted:#71717a; --faint:#a1a1aa; --line:#ececef; --soft:#f6f6f7;
-  --accent:#27548a; --warn:#92400e;
+  --bg:#f3f5f9; --card:#ffffff; --fg:#152033; --muted:#5d6b80; --faint:#97a2b3; --line:#e4e8ef;
+  --band:#1b3358; --band-fg:#ffffff; --band-muted:#b9c6db;
+  --accent:#2f5ea8; --accent-soft:#e8eef8;
+  --t1:#2f5ea8; --t1-soft:#e8eef8;   /* vendor: blue */
+  --t2:#9a6420; --t2-soft:#f7efe3;   /* petty cash: sand */
+  --t3:#2f7a5b; --t3-soft:#e6f2ec;   /* general ledger: green */
+  --warn:#9a6420; --warn-soft:#f7efe3;
+  --shadow:0 1px 2px rgba(21,32,51,.06),0 8px 24px rgba(21,32,51,.06);
   --sans:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141416; --fg:#ececee; --muted:#9b9ba3; --faint:#6b6b73; --line:#26262a; --soft:#1c1c1f;
-  --accent:#9db8d9; --warn:#d6b27c; color-scheme:dark}}
+  --bg:#10141b; --card:#171c25; --fg:#e3e8ef; --muted:#9aa6b6; --faint:#6c7889; --line:#252c38;
+  --band:#16243b; --band-fg:#eef2f8; --band-muted:#9fb0c8;
+  --accent:#8fb0e0; --accent-soft:#1d2a3e;
+  --t1:#9ab5dd; --t1-soft:#1d2a3e;
+  --t2:#d3b386; --t2-soft:#2e2619;
+  --t3:#8fc3aa; --t3-soft:#1a2d25;
+  --warn:#d3b386; --warn-soft:#2e2619;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#141416; --fg:#ececee; --muted:#9b9ba3; --faint:#6b6b73; --line:#26262a; --soft:#1c1c1f;
-  --accent:#9db8d9; --warn:#d6b27c; color-scheme:dark}
+  --bg:#10141b; --card:#171c25; --fg:#e3e8ef; --muted:#9aa6b6; --faint:#6c7889; --line:#252c38;
+  --band:#16243b; --band-fg:#eef2f8; --band-muted:#9fb0c8;
+  --accent:#8fb0e0; --accent-soft:#1d2a3e;
+  --t1:#9ab5dd; --t1-soft:#1d2a3e;
+  --t2:#d3b386; --t2-soft:#2e2619;
+  --t3:#8fc3aa; --t3-soft:#1a2d25;
+  --warn:#d3b386; --warn-soft:#2e2619;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
-.wrap{max-width:640px;margin:0 auto;padding-block:56px 48px;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.inner{max-width:680px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
 
-h1{font-size:15px;font-weight:600;margin:0 0 28px;letter-spacing:-.005em}
+/* Band */
+.band{background:var(--band);color:var(--band-fg);margin-top:calc(-1 * env(safe-area-inset-top, 0px))}
+.band .inner{padding-top:calc(env(safe-area-inset-top, 0px) + 44px);padding-bottom:72px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:var(--band-muted);margin-bottom:22px}
+.brand-mark{width:24px;height:24px;border-radius:6px;background:var(--band-fg);color:var(--band);display:grid;place-items:center}
+h1{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.band p{margin:0;color:var(--band-muted);max-width:52ch}
 
-.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg)}
-.search:focus-within{border-color:var(--faint)}
-.search svg{flex:none;color:var(--faint)}
-#q{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--fg);font:400 17px var(--sans);padding:14px 0}
-#q::placeholder{color:var(--faint)}
+/* Search card */
+.search{margin-top:-30px;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px;box-shadow:var(--shadow)}
+.search:focus-within{border-color:var(--accent)}
+.search svg{flex:none;color:var(--accent)}
+#q{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--fg);font:500 17px var(--sans);padding:17px 0}
+#q::placeholder{color:var(--faint);font-weight:400}
 #q::-webkit-search-cancel-button{display:none}
 #clearBtn{color:var(--faint);font-size:13px}
 #clearBtn:hover{color:var(--fg)}
 
-#results{margin-top:28px;display:flex;flex-direction:column;gap:28px}
-.vendor-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
-.vendor-name{font-size:20px;font-weight:600;letter-spacing:-.01em}
-.status{font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
-.status.close{color:var(--warn)}
-.via{font-size:13px;color:var(--muted);margin:0 0 6px}
-dl{margin:0}
-.row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.row:last-child{border-bottom:1px solid var(--line)}
-dt{color:var(--muted);font-size:13.5px}
-dd{margin:0;font-weight:500;overflow-wrap:anywhere}
-dd.none{color:var(--faint);font-weight:400}
-.copy{font-size:12.5px;color:var(--faint)}
-.copy:hover{color:var(--accent)}
-@media (max-width:480px){.row{grid-template-columns:minmax(0,1fr) auto}.row dt{grid-column:1/-1;margin-bottom:-8px}}
-.empty{color:var(--muted);font-size:14px}
+/* Results */
+#results{margin-top:24px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 20px}
+.vendor-name{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.via{font-size:13px;color:var(--muted);margin-top:2px}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.close{background:var(--warn-soft);color:var(--warn)}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 20px;border-top:1px solid var(--line)}
+.ico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center}
+.ico svg{width:18px;height:18px}
+.k1 .ico{background:var(--t1-soft);color:var(--t1)}
+.k2 .ico{background:var(--t2-soft);color:var(--t2)}
+.k3 .ico{background:var(--t3-soft);color:var(--t3)}
+.label{font-size:12.5px;color:var(--muted)}
+.value{font-weight:600;font-size:15.5px;overflow-wrap:anywhere}
+.value.none{color:var(--faint);font-weight:400}
+.copy{font-size:13px;font-weight:500;color:var(--accent);padding:6px 10px;border-radius:7px}
+.copy:hover{background:var(--accent-soft)}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;color:var(--muted)}
 
-.manage-toggle{margin-top:48px;font-size:13px;color:var(--muted)}
-.manage-toggle:hover{color:var(--fg)}
-.manage{margin-top:20px;display:flex;flex-direction:column;gap:14px}
-.manage h2{font-size:13px;font-weight:600;margin:0;color:var(--muted)}
+/* Manage */
+.manage-toggle{margin-top:32px;font-size:14px;font-weight:500;color:var(--accent)}
+.manage-toggle:hover{text-decoration:underline;text-underline-offset:3px}
+.manage{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.manage h2{font-size:14px;font-weight:600;margin:6px 0 0}
 .tablewrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:520px;font-size:13.5px}
 th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
 th{font-weight:500;color:var(--faint);font-size:12.5px}
+tbody tr:last-child td{border-bottom:0}
 td.al{color:var(--muted)}
-.tag{color:var(--faint);font-size:12px;margin-left:6px}
+.tag{font-size:11.5px;font-weight:500;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 7px;margin-left:6px}
 .hint{font-size:13px;color:var(--muted);margin:0}
 textarea{width:100%;min-height:110px;font:13px/1.55 ui-monospace,Consolas,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);resize:vertical}
-textarea:focus{outline:none;border-color:var(--faint)}
+textarea:focus{outline:none;border-color:var(--accent)}
 .actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:13.5px}
-.btn{background:var(--fg);color:var(--bg);font-weight:500;padding:8px 16px;border-radius:8px}
-.btn:hover{opacity:.85}
+.btn{background:var(--accent);color:var(--card);font-weight:600;padding:9px 16px;border-radius:8px}
+.btn:hover{opacity:.9}
 .link{color:var(--muted)}
 .link:hover{color:var(--fg)}
 #impMsg{color:var(--muted)}
+.foot{padding-block:40px 48px;font-size:12.5px;color:var(--faint)}
 </style>
 </head>
 <body>
 
 
-<div class="wrap">
-  <h1>Vendor Head Finder</h1>
+<header class="band">
+  <div class="inner">
+    <div class="brand"><span class="brand-mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/></svg></span>Vendor Head Finder</div>
+    <h1>Find where a vendor is booked</h1>
+    <p>Vendor name, petty cash head and general ledger account in one search.</p>
+  </div>
+</header>
 
+<main class="inner">
   <div class="search" role="search">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a vendor" value="Maria" aria-label="Vendor name">
     <button id="clearBtn" type="button">Clear</button>
   </div>
@@ -108,7 +147,9 @@ textarea:focus{outline:none;border-color:var(--faint)}
       <span id="impMsg"></span>
     </div>
   </section>
-</div>
+
+  <div class="foot">Example data: Maria · Keys Production · Advance from Customer</div>
+</main>
 
 <script>
 // ---- Built-in mapping. Example only: replace with the real vendor list and chart of accounts. ----
@@ -167,19 +208,26 @@ function search(raw){
 
 // ---- Render ----
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICONS = {
+  k1:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  k2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>',
+  k3:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg>'
+};
 const resultsEl=document.getElementById("results"), qEl=document.getElementById("q");
-const line = (label, val) => `<div class="row"><dt>${label}</dt><dd class="${val?"":"none"}">${esc(val||"Not mapped")}</dd>${val?`<button class="copy" type="button" data-copy="${esc(val)}">Copy</button>`:"<span></span>"}</div>`;
+const line = (k, label, val) => `<div class="row ${k}"><span class="ico" aria-hidden="true">${ICONS[k]}</span>
+  <div><div class="label">${label}</div><div class="value${val?"":" none"}">${esc(val||"Not mapped")}</div></div>
+  ${val?`<button class="copy" type="button" data-copy="${esc(val)}">Copy</button>`:"<span></span>"}</div>`;
 function render(){
   const raw=qEl.value.trim(), hits=search(raw);
-  if(!raw){ resultsEl.innerHTML=`<p class="empty">Type a vendor name to see its account heads.</p>`; return; }
-  if(!hits.length){ resultsEl.innerHTML=`<p class="empty">No vendor matches “${esc(raw)}”.</p>`; return; }
+  if(!raw){ resultsEl.innerHTML=`<div class="empty">Type a vendor name to see its account heads.</div>`; return; }
+  if(!hits.length){ resultsEl.innerHTML=`<div class="empty">No vendor matches “${esc(raw)}”.</div>`; return; }
   resultsEl.innerHTML = hits.slice(0,5).map(({r,s,via,text})=>{
     const strong=s>=0.9, pct=Math.round(s*100);
-    return `<article>
-      <div class="vendor-head"><span class="vendor-name">${esc(r.vendor)}</span>
-      <span class="status${strong?"":" close"}">${strong?"Match":"Close match, check"} · ${pct}%</span></div>
-      ${via==="vendor name"?"":`<p class="via">Found through ${via}: ${esc(text)}</p>`}
-      <dl>${line("Vendor name",r.vendor)}${line("Petty cash working",r.petty)}${line("General ledger",r.gl)}</dl>
+    return `<article class="card">
+      <div class="card-head"><div><div class="vendor-name">${esc(r.vendor)}</div>
+      ${via==="vendor name"?"":`<div class="via">Found through ${via}: ${esc(text)}</div>`}</div>
+      <span class="pill${strong?"":" close"}">${strong?"Match":"Close match, check"} · ${pct}%</span></div>
+      ${line("k1","Vendor name",r.vendor)}${line("k2","Petty cash working",r.petty)}${line("k3","General ledger",r.gl)}
     </article>`;
   }).join("");
 }
