@@ -25,7 +25,7 @@
   --brand:#0b2a40; --brand-fg:#e5eef6; --accent:#5aa9dd; --accent-soft:#14283a;
   --ok:#4ade80; --ok-soft:#13291c; --warn:#fbbf24; --warn-soft:#2e2412; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
 .container{max-width:1040px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -99,7 +99,7 @@ td.al{color:var(--muted)}
 /* Add form */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .panel p{margin:0;color:var(--muted);max-width:75ch}
-.panel code{font:12.5px var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--fg)}
+.panel code{font:12.5px var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--fg);white-space:nowrap}
 label.lbl{font-weight:600;font-size:13px}
 textarea{width:100%;min-height:120px;font:13px/1.5 var(--mono);padding:10px 12px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg);color:var(--fg);resize:vertical}
 textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -161,7 +161,7 @@ footer .container{padding-block:18px;display:flex;justify-content:space-between;
   </section>
 
   <section class="section" id="mapping" aria-labelledby="mapHead">
-    <div class="sec-head"><h2 id="mapHead">Vendor mapping</h2><span class="meta"><span id="count">0</span> vendors</span></div>
+    <div class="sec-head"><h2 id="mapHead">Vendor mapping</h2><span class="meta" id="count">0 vendors</span></div>
     <div class="tablewrap">
       <table class="map">
         <thead><tr><th>Vendor</th><th>Also known as</th><th>Petty cash working</th><th>General ledger</th></tr></thead>
@@ -287,7 +287,7 @@ function render(){
 }
 function renderTable(){
   const rows=all();
-  document.getElementById("count").textContent=rows.length;
+  document.getElementById("count").textContent=rows.length+(rows.length===1?" vendor":" vendors");
   document.getElementById("tbody").innerHTML=rows.map(r=>`<tr>
     <td><strong>${esc(r.vendor)}</strong>${r.example?`<span class="tag">example</span>`:""}${r.added?`<span class="tag">added</span>`:""}</td>
     <td class="al">${esc(r.aliases.join("; "))||"—"}</td><td>${esc(r.petty)||"—"}</td><td>${esc(r.gl)||"—"}</td></tr>`).join("");
