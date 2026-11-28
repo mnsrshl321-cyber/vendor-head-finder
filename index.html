@@ -3,128 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f3d5c'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='white' text-anchor='middle'%3EVH%3C/text%3E%3C/svg%3E">
 <title>Vendor Head Finder</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one centered working column — search on top, matched heads as a three-column ledger strip, mapping table below. */
+/* Layout: app shell — slate top bar, single 1040px content column, sections separated by rules, footer. */
 :root{
-  --bg:#f5f6f3; --surface:#ffffff; --fg:#1c2421; --muted:#5f6b66; --line:#d9ded9;
-  --accent:#1f6b52; --accent-soft:#e2efe9;
-  --vendor:#2d5f8a; --petty:#8a5a1f; --gl:#1f6b52;
-  --vendor-soft:#e4edf5; --petty-soft:#f5ecdf; --gl-soft:#e2efe9;
-  --display:"Fraunces", Georgia, serif;
-  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --bg:#f7f8fa; --surface:#ffffff; --fg:#111827; --muted:#6b7280; --line:#e5e7eb; --line-strong:#d1d5db;
+  --brand:#0f3d5c; --brand-fg:#ffffff; --accent:#0e6ba8; --accent-soft:#e8f1f8;
+  --ok:#15803d; --ok-soft:#e9f6ee; --warn:#a16207; --warn-soft:#fbf3e1;
+  --sans:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141917; --surface:#1c2320; --fg:#e6ebe8; --muted:#97a39e; --line:#2f3934;
-  --accent:#6cc4a1; --accent-soft:#1f3229;
-  --vendor:#8cb8de; --petty:#e0b27a; --gl:#6cc4a1;
-  --vendor-soft:#1d2a36; --petty-soft:#33281b; --gl-soft:#1f3229; color-scheme:dark}}
+  --bg:#0f1419; --surface:#161c23; --fg:#e5e9ee; --muted:#9aa4b0; --line:#252d37; --line-strong:#323c48;
+  --brand:#0b2a40; --brand-fg:#e5eef6; --accent:#5aa9dd; --accent-soft:#14283a;
+  --ok:#4ade80; --ok-soft:#13291c; --warn:#fbbf24; --warn-soft:#2e2412; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#141917; --surface:#1c2320; --fg:#e6ebe8; --muted:#97a39e; --line:#2f3934;
-  --accent:#6cc4a1; --accent-soft:#1f3229;
-  --vendor:#8cb8de; --petty:#e0b27a; --gl:#6cc4a1;
-  --vendor-soft:#1d2a36; --petty-soft:#33281b; --gl-soft:#1f3229; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
-.wrap{max-width:980px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:32px}
-h1{font-family:var(--display);font-weight:600;font-size:2rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
-h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0;font-weight:600}
-.lede{color:var(--muted);margin:6px 0 0;max-width:62ch}
-header{display:flex;flex-direction:column;gap:4px}
+  --bg:#0f1419; --surface:#161c23; --fg:#e5e9ee; --muted:#9aa4b0; --line:#252d37; --line-strong:#323c48;
+  --brand:#0b2a40; --brand-fg:#e5eef6; --accent:#5aa9dd; --accent-soft:#14283a;
+  --ok:#4ade80; --ok-soft:#13291c; --warn:#fbbf24; --warn-soft:#2e2412; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.container{max-width:1040px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.search{position:relative}
-.search label{display:block;font-weight:600;margin-bottom:8px}
-#q{width:100%;box-sizing:border-box;font:500 1.25rem var(--body);padding:16px 18px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);outline:none}
-#q:focus{border-color:var(--accent)}
-.hint{font-size:.85rem;color:var(--muted);margin-top:8px}
-.hint button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+/* Top bar */
+.topbar{background:var(--brand);color:var(--brand-fg)}
+.topbar .container{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--brand-fg);text-decoration:none}
+.logo{width:28px;height:28px;border-radius:6px;background:var(--brand-fg);color:var(--brand);display:grid;place-items:center;font:700 12px var(--mono)}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{color:var(--brand-fg);opacity:.82;text-decoration:none;font-weight:500;padding:6px 10px;border-radius:6px}
+.nav a:hover{opacity:1;background:rgba(255,255,255,.08)}
 
-.results{display:flex;flex-direction:column;gap:20px}
-.match{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px}
-.match-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
-.match-name{font-family:var(--display);font-size:1.35rem;font-weight:600}
-.match-name mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 2px}
-.score{font-family:var(--mono);font-size:.8rem;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
-.score.fuzzy{background:var(--petty-soft);color:var(--petty)}
-.why{font-size:.85rem;color:var(--muted)}
-.heads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media (max-width:720px){.heads{grid-template-columns:1fr}}
-.head{border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);min-width:0}
-.head .src{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
-.head .acct{font-size:1.1rem;font-weight:600;overflow-wrap:anywhere}
-.head .note{font-size:.85rem;color:var(--muted)}
-.head .copy{align-self:flex-start;font:500 .78rem var(--body);border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:6px;padding:4px 10px;cursor:pointer}
-.head .copy:focus-visible,#q:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.s-vendor{background:var(--vendor-soft)} .s-vendor .src{color:var(--vendor)}
-.s-petty{background:var(--petty-soft)} .s-petty .src{color:var(--petty)}
-.s-gl{background:var(--gl-soft)} .s-gl .src{color:var(--gl)}
-.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:24px;color:var(--muted)}
+/* Page head + search */
+.pagehead{background:var(--surface);border-bottom:1px solid var(--line)}
+.pagehead .container{padding-block:32px 28px;display:flex;flex-direction:column;gap:20px}
+.crumb{font-size:12px;color:var(--muted);font-weight:500}
+h1{font-size:24px;font-weight:700;letter-spacing:-.015em;margin:4px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0;max-width:68ch}
+.searchbar{display:flex;gap:0;max-width:720px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);overflow:hidden}
+.searchbar:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.searchbar svg{flex:none;margin:0 4px 0 14px;align-self:center;color:var(--muted)}
+#q{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--fg);font:500 16px var(--sans);padding:13px 12px}
+#clearBtn{border:0;background:transparent;color:var(--muted);font:500 13px var(--sans);padding:0 14px;cursor:pointer}
+.examples{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font:500 12px var(--mono);border:1px solid var(--line-strong);background:var(--bg);color:var(--fg);border-radius:4px;padding:3px 8px;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
 
-.table-sec{display:flex;flex-direction:column;gap:12px}
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-table{border-collapse:collapse;width:100%;min-width:620px;font-size:.9rem}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
-tr:last-child td{border-bottom:0}
-td.al{color:var(--muted);font-size:.85rem}
-.tag{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+/* Sections */
+main{display:flex;flex-direction:column}
+.section{padding-block:28px}
+.section + .section{border-top:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h2{font-size:16px;font-weight:600;margin:0}
+.meta{font-size:13px;color:var(--muted)}
 
-details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-summary{cursor:pointer;font-weight:600}
-.imp{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.imp p{margin:0;color:var(--muted);font-size:.88rem;max-width:70ch}
-.imp code,.mono{font-family:var(--mono);font-size:.82rem}
-textarea{width:100%;box-sizing:border-box;min-height:130px;font:400 .85rem var(--mono);padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+/* Results */
+.results{display:flex;flex-direction:column;gap:16px}
+.result{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}
+.result-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.result-title strong{font-size:16px}
+.result-title span{font-size:12.5px;color:var(--muted)}
+.badge{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.heads{width:100%;border-collapse:collapse}
+.heads th,.heads td{text-align:left;padding:11px 18px;border-bottom:1px solid var(--line);vertical-align:middle}
+.heads tr:last-child th,.heads tr:last-child td{border-bottom:0}
+.heads th{width:30%;font-weight:500;color:var(--muted);font-size:13px}
+.heads th small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.heads td.acct{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.heads td.act{width:1%;white-space:nowrap;text-align:right}
+.btn-sm{font:500 12px var(--sans);border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);border-radius:6px;padding:5px 10px;cursor:pointer}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px;vertical-align:1px}
+.d1{background:var(--accent)} .d2{background:var(--warn)} .d3{background:var(--ok)}
+.empty{background:var(--surface);border:1px dashed var(--line-strong);border-radius:8px;padding:22px 18px;color:var(--muted)}
+@media (max-width:560px){.heads th{width:auto;display:block;padding-bottom:0;border-bottom:0}.heads td.acct{display:inline-block;padding-top:4px}.heads td.act{float:right;padding-top:4px}}
+
+/* Mapping table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table.map{border-collapse:collapse;width:100%;min-width:640px}
+table.map th,table.map td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+table.map thead th{background:var(--bg);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+table.map tbody tr:last-child td{border-bottom:0}
+table.map tbody tr:hover td{background:var(--accent-soft)}
+td.al{color:var(--muted)}
+.tag{font:500 11px var(--mono);color:var(--muted);border:1px solid var(--line-strong);border-radius:3px;padding:0 5px;margin-left:6px}
+
+/* Add form */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel p{margin:0;color:var(--muted);max-width:75ch}
+.panel code{font:12.5px var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--fg)}
+label.lbl{font-weight:600;font-size:13px}
+textarea{width:100%;min-height:120px;font:13px/1.5 var(--mono);padding:10px 12px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg);color:var(--fg);resize:vertical}
+textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{font:600 .88rem var(--body);padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
-.btn.ghost{background:transparent;color:var(--accent)}
-#impMsg{font-size:.85rem;color:var(--muted)}
-@media (prefers-reduced-motion:no-preference){.match{animation:in .18s ease-out}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
+.btn{font:600 13px var(--sans);padding:8px 16px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.secondary{background:var(--surface);color:var(--fg);border-color:var(--line-strong)}
+#impMsg{font-size:13px;color:var(--muted)}
+
+/* How it works */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.step{min-width:0}
+.step h3{font-size:14px;margin:0 0 4px}
+.step p{margin:0;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);background:var(--surface);margin-top:8px}
+footer .container{padding-block:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <header>
-    <h1>Vendor Head Finder</h1>
-    <p class="lede">Type a vendor name to see the heads it is booked under: the vendor master, the month-wise petty cash working, and the general ledger.</p>
-  </header>
 
-  <section class="search">
-    <label for="q">Vendor name</label>
-    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. Maria" value="Maria">
-    <div class="hint">Matches spelling slips and partial names. Try <button type="button" data-try="mariya">mariya</button>, <button type="button" data-try="keys prod">keys prod</button> or <button type="button" data-try="malaika">malaika</button>.</div>
+<header class="topbar">
+  <div class="container">
+    <a class="brand" href="#lookup"><span class="logo">VH</span>Vendor Head Finder</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#lookup">Lookup</a>
+      <a href="#mapping">Mapping</a>
+      <a href="#add">Add vendors</a>
+      <a href="#how">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<section class="pagehead" id="lookup">
+  <div class="container">
+    <div>
+      <div class="crumb">Accounts · Vendor lookup</div>
+      <h1>Find the account heads for a vendor</h1>
+      <p class="sub">Search by vendor name to see where it is booked: the vendor master, the month-wise petty cash working and the general ledger.</p>
+    </div>
+    <div class="searchbar" role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search vendor name" value="Maria" aria-label="Vendor name">
+      <button id="clearBtn" type="button">Clear</button>
+    </div>
+    <div class="examples">Try:
+      <button class="chip" type="button" data-try="mariya">mariya</button>
+      <button class="chip" type="button" data-try="keys prod">keys prod</button>
+      <button class="chip" type="button" data-try="malaika">malaika</button>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <section class="section" aria-labelledby="resHead">
+    <div class="sec-head"><h2 id="resHead">Results</h2><span class="meta" id="resMeta"></span></div>
+    <div class="results" id="results" aria-live="polite"></div>
   </section>
 
-  <section class="results" id="results" aria-live="polite"></section>
-
-  <section class="table-sec">
-    <h2>Vendor mapping (<span id="count">0</span>)</h2>
-    <div class="tbl">
-      <table>
+  <section class="section" id="mapping" aria-labelledby="mapHead">
+    <div class="sec-head"><h2 id="mapHead">Vendor mapping</h2><span class="meta"><span id="count">0</span> vendors</span></div>
+    <div class="tablewrap">
+      <table class="map">
         <thead><tr><th>Vendor</th><th>Also known as</th><th>Petty cash working</th><th>General ledger</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
-
-    <details>
-      <summary>Add your own vendors and heads</summary>
-      <div class="imp">
-        <p>Paste rows with four columns separated by tabs (copied straight from Excel) or commas: <span class="mono">Vendor, Also known as, Petty cash head, GL head</span>. Separate several aliases with a semicolon. A header row is skipped.</p>
-        <textarea id="paste" spellcheck="false" placeholder="Vendor	Also known as	Petty cash head	GL head
-Ali Traders	Ali Trading Co	Kitchen Supplies	Trade Creditors"></textarea>
-        <div class="row">
-          <button class="btn" id="addBtn" type="button">Add rows</button>
-          <button class="btn ghost" id="resetBtn" type="button">Remove added rows</button>
-          <span id="impMsg"></span>
-        </div>
-        <p>Rows you add are saved in this browser only. To make them part of the page for everyone, send the list to Claude.</p>
-      </div>
-    </details>
   </section>
-</div>
+
+  <section class="section" id="add" aria-labelledby="addHead">
+    <div class="sec-head"><h2 id="addHead">Add vendors</h2><span class="meta">Saved in this browser only</span></div>
+    <div class="panel">
+      <p>Copy rows from Excel and paste them below. Use four columns in this order: <code>Vendor</code> <code>Also known as</code> <code>Petty cash head</code> <code>GL head</code>. Separate several aliases with a semicolon. A header row is skipped.</p>
+      <label class="lbl" for="paste">Rows to add</label>
+      <textarea id="paste" spellcheck="false" placeholder="Ali Traders	Ali Trading Co	Kitchen Supplies	Trade Creditors"></textarea>
+      <div class="row">
+        <button class="btn" id="addBtn" type="button">Add rows</button>
+        <button class="btn secondary" id="resetBtn" type="button">Remove added rows</button>
+        <span id="impMsg"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="howHead">
+    <div class="sec-head"><h2 id="howHead">How it works</h2></div>
+    <div class="steps">
+      <div class="step"><h3>Search any name</h3><p>Matches the vendor name, its aliases, and the petty cash and GL heads.</p></div>
+      <div class="step"><h3>Allows for spelling slips</h3><p>Titles like Mr. and Ms. are ignored, and close spellings such as "mariya" still match.</p></div>
+      <div class="step"><h3>Shows the match strength</h3><p>An exact or partial match is marked green. A close spelling match is marked amber, so check it before posting.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <span>Vendor Head Finder</span>
+    <span>Example data: Maria · Keys Production · Advance from Customer</span>
+  </div>
+</footer>
 
 <script>
 // ---- Built-in mapping. Example only: replace with the real vendor list and chart of accounts. ----
@@ -151,14 +226,12 @@ function lev(a,b){
   return prev[b.length];
 }
 const sim = (a,b) => 1 - lev(a,b)/Math.max(a.length,b.length,1);
-// Score one query against one candidate string, 0..1
 function scoreText(q, text){
   const t = norm(text); if(!q || !t) return 0;
   if(t===q) return 1;
   if(t.startsWith(q)) return 0.95;
   if(t.includes(q)) return 0.9;
   const qw=q.split(" "), tw=t.split(" ");
-  // every query word must find its best partner word (prefix or close spelling)
   let total=0;
   for(const w of qw){
     let best=0;
@@ -185,31 +258,30 @@ function search(raw){
 
 // ---- Render ----
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function hl(name, raw){
-  const q=raw.trim(); if(!q) return esc(name);
-  const i=name.toLowerCase().indexOf(q.toLowerCase());
-  return i<0?esc(name):esc(name.slice(0,i))+"<mark>"+esc(name.slice(i,i+q.length))+"</mark>"+esc(name.slice(i+q.length));
+const resultsEl=document.getElementById("results"), qEl=document.getElementById("q"), metaEl=document.getElementById("resMeta");
+function row(dot, label, hint, acct){
+  return `<tr><th scope="row"><span class="dot ${dot}"></span>${label}<small>${hint}</small></th>
+    <td class="acct">${esc(acct||"Not mapped")}</td>
+    <td class="act">${acct?`<button class="btn-sm" type="button" data-copy="${esc(acct)}">Copy</button>`:""}</td></tr>`;
 }
-function head(cls, src, acct, note){
-  return `<div class="head ${cls}"><span class="src">${src}</span><span class="acct">${esc(acct||"Not mapped")}</span><span class="note">${note}</span><button class="copy" type="button" data-copy="${esc(acct)}">Copy</button></div>`;
-}
-const resultsEl=document.getElementById("results"), qEl=document.getElementById("q");
 function render(){
   const raw=qEl.value, hits=search(raw);
-  if(!raw.trim()){ resultsEl.innerHTML=`<div class="empty">Start typing a vendor name to see its heads.</div>`; return; }
-  if(!hits.length){ resultsEl.innerHTML=`<div class="empty">No vendor close to “${esc(raw)}”. Check the spelling, or add the vendor in the mapping below.</div>`; return; }
+  if(!raw.trim()){ metaEl.textContent=""; resultsEl.innerHTML=`<div class="empty">Type a vendor name above to see its account heads.</div>`; return; }
+  metaEl.textContent = hits.length ? `${hits.length} vendor${hits.length>1?"s":""} found for "${raw.trim()}"` : "";
+  if(!hits.length){ resultsEl.innerHTML=`<div class="empty">No vendor matches "${esc(raw.trim())}". Check the spelling, or add the vendor under Add vendors.</div>`; return; }
   resultsEl.innerHTML = hits.slice(0,6).map(({r,s,via,text})=>{
-    const pct=Math.round(s*100), exact=s>=0.9;
-    const why = via==="vendor name" ? "" : `Matched on ${via}: <b>${esc(text)}</b>`;
-    return `<article class="match">
-      <div class="match-top"><span class="match-name">${hl(r.vendor,raw)}</span>
-      <span class="score ${exact?"":"fuzzy"}">${exact?"Match":"Close match"} · ${pct}%</span></div>
-      ${why?`<div class="why">${why}</div>`:""}
-      <div class="heads">
-        ${head("s-vendor","Vendor name",r.vendor,"Name on the invoice")}
-        ${head("s-petty","Petty cash working",r.petty,"Head used in the month-wise petty cash sheet")}
-        ${head("s-gl","General ledger",r.gl,"Account the GL books it to")}
+    const pct=Math.round(s*100), strong=s>=0.9;
+    const sub = via==="vendor name" ? "Matched on vendor name" : `Matched on ${via}: ${esc(text)}`;
+    return `<article class="result">
+      <div class="result-head">
+        <div class="result-title"><strong>${esc(r.vendor)}</strong><span>${sub}</span></div>
+        <span class="badge ${strong?"ok":"warn"}">${strong?"Match":"Close match"} ${pct}%</span>
       </div>
+      <table class="heads"><tbody>
+        ${row("d1","Vendor name","As on the invoice",r.vendor)}
+        ${row("d2","Petty cash working","Month-wise petty cash head",r.petty)}
+        ${row("d3","General ledger","GL account",r.gl)}
+      </tbody></table>
     </article>`;
   }).join("");
 }
@@ -217,11 +289,12 @@ function renderTable(){
   const rows=all();
   document.getElementById("count").textContent=rows.length;
   document.getElementById("tbody").innerHTML=rows.map(r=>`<tr>
-    <td><b>${esc(r.vendor)}</b>${r.example?` <span class="tag">example</span>`:""}${r.added?` <span class="tag">added</span>`:""}</td>
+    <td><strong>${esc(r.vendor)}</strong>${r.example?`<span class="tag">example</span>`:""}${r.added?`<span class="tag">added</span>`:""}</td>
     <td class="al">${esc(r.aliases.join("; "))||"—"}</td><td>${esc(r.petty)||"—"}</td><td>${esc(r.gl)||"—"}</td></tr>`).join("");
 }
 
 qEl.addEventListener("input",render);
+document.getElementById("clearBtn").addEventListener("click",()=>{qEl.value="";render();qEl.focus()});
 document.querySelectorAll("[data-try]").forEach(b=>b.addEventListener("click",()=>{qEl.value=b.dataset.try;render();qEl.focus()}));
 resultsEl.addEventListener("click",e=>{
   const b=e.target.closest("[data-copy]"); if(!b) return;
@@ -235,8 +308,7 @@ function parse(text){
   for(const line of text.split(/\r?\n/)){
     if(!line.trim()) continue;
     const c=(line.includes("\t")?line.split("\t"):line.split(",")).map(s=>s.trim());
-    if(/^vendor/i.test(c[0])) continue;
-    if(!c[0]) continue;
+    if(/^vendor/i.test(c[0]) || !c[0]) continue;
     rows.push({vendor:c[0],aliases:(c[1]||"").split(";").map(s=>s.trim()).filter(Boolean),petty:c[2]||"",gl:c[3]||"",added:true});
   }
   return rows;
